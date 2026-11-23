@@ -24,9 +24,9 @@ extension SelfTest {
         let r = wait { () async -> Result<Any, Error> in
             do { return .success(try await MCPServer.call(name, a, approval: approval)) } catch { return .failure(error) }
         }
-        // A timeout is a failure, never a silent pass: record a failed check and throw so every caller sees it.
+        // A timeout is a failure, never a silent pass: record a failed check and stop the self-test (exit 1).
         // The timed-out call keeps running and could still move a file or use a preview during later checks, which
-        // would make every result after it unreliable, so the self-test stops here (exit 1) instead of continuing.
+        // would make every result after it unreliable.
         guard let r else {
             check("MCP call \(name) did not finish in time", false)
             print("Stopping the self-test: an MCP call timed out, so later results would not be reliable.")
